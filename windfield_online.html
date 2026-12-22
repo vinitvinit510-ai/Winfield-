@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Windfield</title>
+<link rel="icon" id="fav" href="data:,">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b1020;--card:#151b30;--card2:#1c2440;--ac:#ff6a00;--ac2:#ffb347;--tx:#e8ecf8;--mu:#8b95b5;--ok:#22c55e;--bad:#ef4444}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:76px}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,#1a1030,#0b1020);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #232c4a}
+.lg{display:flex;align-items:center;gap:8px}
+.logo{font-size:22px;font-weight:800;letter-spacing:1px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge{font-size:11px;background:var(--ac);color:#000;padding:3px 8px;border-radius:20px;font-weight:700}
+main{padding:12px;max-width:640px;margin:auto}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid #232c4a}
+h2{margin:4px 0 12px;font-size:18px}
+h3{margin:0 0 6px;font-size:16px}
+.mu{color:var(--mu);font-size:13px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tag{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--card2);color:var(--ac2);font-weight:600}
+.tag.live{background:#7f1d1d;color:#fff}
+.tag.done{background:#14532d;color:#bbf7d0}
+.bar{height:6px;border-radius:6px;background:var(--card2);margin:8px 0;overflow:hidden}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+button{font-size:15px;padding:11px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--ac),#ff8a00);color:#000;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}
+button.g{background:var(--card2);color:var(--tx)}
+button.r{background:var(--bad);color:#fff}
+button.w{width:100%}
+input,select{font-size:16px;padding:11px;border-radius:10px;border:1px solid #2a3558;background:var(--card2);color:var(--tx);width:100%;margin-bottom:8px}
+label{font-size:12px;color:var(--mu);display:block;margin:4px 0 2px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+.chip{flex:none;padding:8px 14px;border-radius:20px;background:var(--card);color:var(--mu);border:1px solid #232c4a;font-size:14px;font-weight:600}
+.chip.on{background:var(--ac);color:#000;border-color:var(--ac)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0f1530;border-top:1px solid #232c4a;display:flex;z-index:6}
+nav div{flex:1;text-align:center;padding:10px 0 12px;font-size:11px;color:var(--mu)}
+nav div b{display:block;font-size:20px;font-weight:400}
+nav div.on{color:var(--ac)}
+.room{background:#0d2a17;border:1px dashed var(--ok);border-radius:12px;padding:12px;margin:10px 0}
+.room.lock{background:var(--card2);border-color:#3a4570}
+.room .v{font-size:20px;font-weight:800;letter-spacing:2px;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 3px;text-align:center}
+th{color:var(--mu);font-weight:600;font-size:12px}
+th:nth-child(2),td:nth-child(2){text-align:left}
+tr+tr{border-top:1px solid #232c4a}
+.pl{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #232c4a}
+.pl input{width:70px;margin:0;text-align:center;padding:8px}
+.pl span{flex:1}
+.back{background:none;color:var(--ac2);padding:4px 0;margin-bottom:6px}
+.empty{text-align:center;color:var(--mu);padding:30px 0}
+.gold{color:#fbbf24}
+.lo svg{width:100%;height:100%;display:block}
+.cb{height:110px;border-radius:10px;overflow:hidden;margin-bottom:10px;background:var(--card2)}
+.cb.big{height:160px}
+.cb img,.cb svg{width:100%;height:100%;object-fit:cover;display:block}
+.hero{height:150px;border-radius:14px;overflow:hidden;position:relative;margin-bottom:12px}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hs{height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 20px}
+.hs b{font-size:26px;font-weight:800;letter-spacing:1px}
+.hs span{font-size:14px;opacity:.9;margin-top:4px}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#fff6;display:block}
+.dots i.on{background:#fff;width:16px;border-radius:4px}
+.err{background:#4c1d1d;border:1px solid var(--bad);color:#fecaca;border-radius:12px;padding:10px;margin-bottom:12px;font-size:14px}
+.sw{display:flex;gap:6px;margin-bottom:12px}
+.sw div{flex:1;text-align:center;padding:10px;border-radius:10px;background:var(--card2);color:var(--mu);font-weight:700}
+.sw div.on{background:var(--ac);color:#000}
+</style>
+</head>
+<body>
+<header><div class="lg"><span id="lgi"></span><div class="logo">WINDFIELD</div></div><div id="hb"></div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,collectionGroup,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyBovzendll8fMSC7g_S1yInNgA1o-_pEew",
+  authDomain:"winfield-48b9b.firebaseapp.com",
+  projectId:"winfield-48b9b",
+  storageBucket:"winfield-48b9b.firebasestorage.app",
+  messagingSenderId:"548093600229",
+  appId:"1:548093600229:web:a00b2265ac910e3600cf0c"
+};
+const ADMIN='vinitvinit510@gmail.com';
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+
+const MODES={br:{l:'Battle Royale',subs:['Solo','Duo','Squad']},cs:{l:'Clash Squad',subs:['1v1','2v2','4v4']},lw:{l:'Lone Wolf',subs:['1v1','2v2']}};
+let U=null,me={name:'',ffuid:'',img:null},T=[],P=[],SET={banners:[],logo:null},RC={},unsubs=[];
+let V={n:'home',id:null,f:'all',slide:0,newImg:null,mode:'login',ready:false,err:''};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isAdmin=()=>!!(U&&U.email&&U.email.toLowerCase()===ADMIN);
+const TT=id=>T.filter(x=>x.id===id)[0];
+const fmt=s=>s?String(s).replace('T',' • '):'-';
+const plOf=id=>P.filter(x=>x.tid===id);
+const joined=t=>!!(U&&plOf(t.id).some(x=>x.uid===U.uid));
+
+function msg(e){
+  const c=(e&&e.code)||'';
+  const m={
+    'auth/invalid-credential':'Email ya password galat hai','auth/wrong-password':'Email ya password galat hai','auth/user-not-found':'Email ya password galat hai',
+    'auth/email-already-in-use':'Ye email pehle se registered hai, Login karo','auth/weak-password':'Password kam se kam 6 akshar ka rakho',
+    'auth/invalid-email':'Email sahi likho','auth/network-request-failed':'Internet check karo',
+    'auth/operation-not-supported-in-this-environment':'App ko https link se kholo, file se nahi',
+    'auth/unauthorized-domain':'Is link ko Firebase ke Authorized domains mein jodo',
+    'auth/too-many-requests':'Bahut koshish ho gayi, thodi der baad try karo',
+    'permission-denied':'Permission nahi mili. Firestore rules publish kiye ya nahi, check karo'
+  };
+  return m[c]||(e&&e.message)||'Kuch gadbad ho gayi';
+}
+function fail(e){V.err=msg(e);soft()}
+
+/* ---------- Images ---------- */
+function pick(cb,w,png){
+  const i=document.createElement('input');i.type='file';i.accept='image/*';
+  i.onchange=()=>{
+    const f=i.files&&i.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{
+      const im=new Image();
+      im.onload=()=>{
+        const s=Math.min(1,w/im.width),c=document.createElement('canvas');
+        c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        cb(c.toDataURL(png?'image/png':'image/jpeg',0.7));
+      };
+      im.src=r.result;
+    };
+    r.readAsDataURL(f);
+  };
+  i.click();
+}
+const LOGO='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5a00"/></linearGradient></defs><path d="M32 3L58 17V47L32 61L6 47V17Z" fill="url(#lgg)"/><path d="M17 21L25 44L32 29L39 44L47 21" fill="none" stroke="#0b1020" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function logoHtml(sz){
+  if(SET.logo)return '<img src="'+SET.logo+'" style="width:'+sz+'px;height:'+sz+'px;border-radius:8px;object-fit:cover;display:block" alt="">';
+  return '<span class="lo" style="display:block;width:'+sz+'px;height:'+sz+'px">'+LOGO+'</span>';
+}
+function avatar(sz){
+  if(me.img)return '<img src="'+me.img+'" style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;object-fit:cover;vertical-align:middle" alt="">';
+  return '<span style="display:inline-flex;align-items:center;justify-content:center;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:var(--ac);color:#000;font-weight:800;font-size:'+Math.round(sz*0.45)+'px;vertical-align:middle">'+esc((me.name||(U&&U.email)||'?').charAt(0).toUpperCase())+'</span>';
+}
+function art(mode){
+  const o='<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">';
+  if(mode==='br')return o+'<defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1d6e"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><rect width="400" height="160" fill="url(#gb)"/><circle cx="310" cy="50" r="28" fill="#ffd27a" opacity=".9"/><path d="M0 160V110L60 70L110 110L170 60L240 120L300 90L400 140V160Z" fill="#1a1030"/><path d="M0 160V135L70 105L130 140L200 100L280 145L350 120L400 150V160Z" fill="#0b1020"/></svg>';
+  if(mode==='cs')return o+'<defs><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1a3a"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient></defs><rect width="400" height="160" fill="url(#gc)"/><path d="M-20 160L80 0H110L10 160Z" fill="#fff" opacity=".06"/><path d="M120 160L220 0H250L150 160Z" fill="#fff" opacity=".06"/><path d="M260 160L360 0H390L290 160Z" fill="#fff" opacity=".06"/><circle cx="200" cy="80" r="34" fill="none" stroke="#ff6a00" stroke-width="3"/><circle cx="200" cy="80" r="4" fill="#ff6a00"/><path d="M200 30V58M200 102V130M150 80H178M222 80H250" stroke="#ff6a00" stroke-width="3"/></svg>';
+  return o+'<defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#052e2b"/><stop offset="1" stop-color="#0b1020"/></linearGradient></defs><rect width="400" height="160" fill="url(#gl)"/><circle cx="90" cy="45" r="24" fill="#e2e8f0" opacity=".9"/><circle cx="100" cy="40" r="22" fill="#052e2b"/><path d="M0 160V120Q100 90 200 120T400 110V160Z" fill="#0b1020"/><circle cx="290" cy="85" r="28" fill="none" stroke="#2dd4bf" stroke-width="2.5"/><path d="M290 50V72M290 98V120M255 85H277M303 85H325" stroke="#2dd4bf" stroke-width="2.5"/></svg>';
+}
+const bannerFor=t=>t.img?'<img src="'+t.img+'" alt="">':art(t.mode);
+const SL=[['linear-gradient(120deg,#ff6a00,#7c2d12)','WINDFIELD CUP','Daily tournaments • Join karo'],['linear-gradient(120deg,#4c1d95,#0b1020)','SQUAD vs SQUAD','BR • CS • Lone Wolf'],['linear-gradient(120deg,#0f766e,#0b1020)','PLAY • WIN • REPEAT','Leaderboard mein top karo']];
+function heroInner(){
+  const B=SET.banners||[],n=B.length?B.length:SL.length,i=V.slide%n;
+  let c=B.length?'<img src="'+B[i]+'" alt="">':'<div class="hs" style="background:'+SL[i][0]+'"><b>'+SL[i][1]+'</b><span>'+SL[i][2]+'</span></div>';
+  let d='<div class="dots">';
+  for(let k=0;k<n;k++)d+='<i'+(k===i?' class="on"':'')+'></i>';
+  return c+d+'</div>';
+}
+const hero=()=>'<div class="hero" id="hero">'+heroInner()+'</div>';
+setInterval(()=>{const h=$('hero');if(!h)return;V.slide++;h.innerHTML=heroInner()},3500);
+
+/* ---------- Listeners ---------- */
+onSnapshot(doc(db,'settings','app'),s=>{SET=Object.assign({banners:[],logo:null},s.data()||{});soft()},()=>{});
+function startListen(){
+  stopListen();
+  unsubs.push(onSnapshot(collection(db,'tournaments'),s=>{T=s.docs.map(d=>Object.assign({id:d.id},d.data()));RC={};V.err='';soft()},fail));
+  unsubs.push(onSnapshot(collectionGroup(db,'players'),s=>{P=s.docs.map(d=>d.data());soft()},fail));
+}
+function stopListen(){unsubs.forEach(u=>u());unsubs=[]}
+
+onAuthStateChanged(auth,async u=>{
+  U=u;
+  if(u){
+    try{const s=await getDoc(doc(db,'users',u.uid));me=Object.assign({name:'',ffuid:'',img:null},s.exists()?s.data():{})}catch(e){}
+    startListen();
+  }else{stopListen();me={name:'',ffuid:'',img:null};T=[];P=[];RC={}}
+  V.ready=true;V.n='home';V.err='';render();
+});
+
+/* ---------- Auth actions ---------- */
+async function doAuth(){
+  const e=$('ae').value.trim(),p=$('ap').value;
+  if(!e||!p){alert('Email aur password daalo');return}
+  try{
+    if(V.mode==='reg'){
+      const n=$('an').value.trim();
+      if(!n){alert('Apna Free Fire naam daalo');return}
+      const c=await createUserWithEmailAndPassword(auth,e,p);
+      me={name:n,ffuid:'',img:null};
+      await setDoc(doc(db,'users',c.user.uid),{name:n,ffuid:'',email:e});
+      render();
+    }else await signInWithEmailAndPassword(auth,e,p);
+  }catch(x){alert(msg(x))}
+}
+async function resetPw(){
+  const e=$('ae').value.trim();
+  if(!e){alert('Pehle email daalo');return}
+  try{await sendPasswordResetEmail(auth,e);alert('Password reset ka link email pe bhej diya')}catch(x){alert(msg(x))}
+}
+const authMode=m=>{V.mode=m;render()};
+const logout=()=>{signOut(auth)};
+
+/* ---------- Player actions ---------- */
+async function join(id){
+  if(!me.name){alert('Pehle Profile mein apna Free Fire naam save karo');go('profile');return}
+  const t=TT(id);
+  if(plOf(id).length>=t.slots){alert('Slots full hain');return}
+  try{await setDoc(doc(db,'tournaments',id,'players',U.uid),{tid:id,uid:U.uid,name:me.name,ffuid:me.ffuid||'',at:serverTimestamp()})}catch(e){alert(msg(e))}
+}
+async function leave(id){
+  const t=TT(id);
+  if(t.status!=='upcoming'){alert('Match shuru hone ke baad leave nahi kar sakte');return}
+  try{await deleteDoc(doc(db,'tournaments',id,'players',U.uid))}catch(e){alert(msg(e))}
+}
+async function saveProfile(){
+  const n=$('pn').value.trim(),u=$('pu').value.trim();
+  if(!n){alert('Naam daalo');return}
+  me.name=n;me.ffuid=u;
+  try{await setDoc(doc(db,'users',U.uid),{name:n,ffuid:u,email:U.email,img:me.img||null},{merge:true});alert('Profile save ho gaya');render()}catch(e){alert(msg(e))}
+}
+function setAvatar(){pick(async d=>{me.img=d;try{await setDoc(doc(db,'users',U.uid),{img:d,email:U.email},{merge:true})}catch(e){alert(msg(e))}render()},256)}
+
+/* ---------- Admin actions ---------- */
+function onModeChg(){
+  const m=$('cm').value;let h='';
+  MODES[m].subs.forEach(s=>{h+='<option>'+s+'</option>'});
+  $('cs').innerHTML=h;
+}
+function pickNew(){pick(d=>{V.newImg=d;$('cprev').innerHTML='<div class="cb"><img src="'+d+'" alt=""></div>'},640)}
+async function createT(){
+  const title=$('ct').value.trim(),slots=parseInt($('cl').value,10);
+  if(!title){alert('Naam daalo');return}
+  if(isNaN(slots)||slots<2){alert('Slots sahi daalo');return}
+  try{
+    await addDoc(collection(db,'tournaments'),{title:title,mode:$('cm').value,sub:$('cs').value,time:$('cd').value,slots:slots,fee:$('cf').value.trim()||'Free',prize:$('cp').value.trim()||'-',img:V.newImg||null,status:'upcoming',res:[],created:serverTimestamp()});
+    go('home');
+  }catch(e){alert(msg(e))}
+}
+async function saveRoom(id){
+  try{
+    await setDoc(doc(db,'tournaments',id,'private','room'),{roomId:$('rr').value.trim(),pass:$('rp').value.trim()});
+    await updateDoc(doc(db,'tournaments',id),{status:$('rs').value});
+    alert('Update ho gaya');
+  }catch(e){alert(msg(e))}
+}
+function setTImg(id){pick(async d=>{try{await updateDoc(doc(db,'tournaments',id),{img:d})}catch(e){alert(msg(e))}},640)}
+async function clrTImg(id){try{await updateDoc(doc(db,'tournaments',id),{img:null})}catch(e){alert(msg(e))}}
+async function kick(id,uid){
+  if(!confirm('Is player ko hatana hai?'))return;
+  try{await deleteDoc(doc(db,'tournaments',id,'players',uid))}catch(e){alert(msg(e))}
+}
+async function delT(id){
+  if(!confirm('Ye tournament delete karna hai?'))return;
+  try{
+    for(const p of plOf(id))await deleteDoc(doc(db,'tournaments',id,'players',p.uid));
+    try{await deleteDoc(doc(db,'tournaments',id,'private','room'))}catch(e){}
+    await deleteDoc(doc(db,'tournaments',id));
+    go('home');
+  }catch(e){alert(msg(e))}
+}
+async function saveRes(id){
+  const pl=plOf(id),n=pl.length,seen={},out=[];
+  for(let i=0;i<n;i++){
+    let r=$('rk'+i).value,k=$('kl'+i).value;
+    if(r===''){alert(pl[i].name+' ka rank daalo');return}
+    r=parseInt(r,10);k=k===''?0:parseInt(k,10);
+    if(isNaN(r)||r<1||r>n){alert(pl[i].name+': rank 1 se '+n+' tak hona chahiye');return}
+    if(seen[r]){alert('Rank '+r+' do baar aaya hai');return}
+    if(isNaN(k)||k<0){alert(pl[i].name+': kills galat hain');return}
+    seen[r]=1;out.push({name:pl[i].name,rank:r,kills:k});
+  }
+  out.sort((a,b)=>a.rank-b.rank);
+  try{await updateDoc(doc(db,'tournaments',id),{res:out,status:'done'});go('detail',id)}catch(e){alert(msg(e))}
+}
+async function saveSet(patch){
+  try{await setDoc(doc(db,'settings','app'),patch,{merge:true})}catch(e){alert(msg(e))}
+}
+const setLogo=()=>pick(d=>saveSet({logo:d}),160,true);
+const clrLogo=()=>saveSet({logo:null});
+function addBanner(){
+  const B=(SET.banners||[]).slice();
+  if(B.length>=3){alert('Maximum 3 banners');return}
+  pick(d=>{B.push(d);saveSet({banners:B})},700);
+}
+const clrBanners=()=>saveSet({banners:[]});
+
+async function loadRoom(id){
+  RC[id]={loading:true};
+  try{const s=await getDoc(doc(db,'tournaments',id,'private','room'));RC[id]=s.exists()?s.data():{}}catch(e){RC[id]={}}
+  soft();
+}
+
+/* ---------- Leaderboard ---------- */
+function board(){
+  const B={};
+  T.forEach(t=>{(t.res||[]).forEach(r=>{
+    const o=B[r.name]||(B[r.name]={n:r.name,m:0,w:0,k:0,pts:0});
+    o.m++;o.k+=r.kills;if(r.rank===1)o.w++;
+    o.pts+=r.kills+(r.rank===1?10:r.rank===2?6:r.rank===3?4:0);
+  })});
+  return Object.keys(B).map(k=>B[k]).sort((a,b)=>b.pts-a.pts||b.w-a.w||b.k-a.k);
+}
+function sorted(){
+  const o={live:0,upcoming:1,done:2};
+  return T.slice().sort((a,b)=>((o[a.status]||0)-(o[b.status]||0))||String(a.time||'').localeCompare(String(b.time||'')));
+}
+
+/* ---------- Views ---------- */
+function card(t){
+  const n=plOf(t.id).length,pct=Math.min(100,Math.round(n/t.slots*100)),j=joined(t);
+  const st=t.status==='live'?'<span class="tag live">● LIVE</span>':t.status==='done'?'<span class="tag done">Khatam</span>':'<span class="tag">Upcoming</span>';
+  const btn=t.status==='done'?'Result Dekho':j?'Joined ✓ Details':(n>=t.slots?'Full':'Join Karo');
+  return '<div class="card" onclick="go(\'detail\',\''+t.id+'\')"><div class="cb">'+bannerFor(t)+'</div><h3>'+esc(t.title)+'</h3>'
+    +'<div class="tags">'+st+'<span class="tag">'+MODES[t.mode].l+'</span><span class="tag">'+esc(t.sub)+'</span><span class="tag">Entry: '+esc(t.fee)+'</span></div>'
+    +'<div class="mu">🕒 '+esc(fmt(t.time))+'</div><div class="mu">🏅 '+esc(t.prize)+'</div>'
+    +'<div class="bar"><div style="width:'+pct+'%"></div></div>'
+    +'<div class="row"><div class="mu">'+n+'/'+t.slots+' joined</div><button style="flex:none">'+btn+'</button></div></div>';
+}
+function vAuth(){
+  const reg=V.mode==='reg';
+  let h='<div class="card" style="text-align:center"><div style="display:flex;justify-content:center;margin-bottom:8px">'+logoHtml(64)+'</div><h2 style="margin:0">Windfield</h2><div class="mu">Free Fire Tournaments</div></div>'
+    +'<div class="card"><div class="sw"><div class="'+(reg?'':'on')+'" onclick="authMode(\'login\')">Login</div><div class="'+(reg?'on':'')+'" onclick="authMode(\'reg\')">Register</div></div>';
+  if(reg)h+='<label>Free Fire Naam</label><input id="an" placeholder="In-game naam">';
+  h+='<label>Email</label><input id="ae" type="email" placeholder="aapka@email.com" autocapitalize="none">'
+    +'<label>Password</label><input id="ap" type="password" placeholder="Kam se kam 6 akshar">'
+    +'<button class="w" onclick="doAuth()">'+(reg?'Account Banao':'Login Karo')+'</button>';
+  if(!reg)h+='<button class="g w" style="margin-top:8px" onclick="resetPw()">Password bhool gaye?</button>';
+  return h+'</div>';
+}
+function vHome(){
+  let h=hero()+'<div class="chips">';
+  [['all','Sab'],['br','BR'],['cs','CS'],['lw','Lone Wolf']].forEach(f=>{h+='<div class="chip'+(V.f===f[0]?' on':'')+'" onclick="setF(\''+f[0]+'\')">'+f[1]+'</div>'});
+  h+='</div>';
+  const l=sorted().filter(t=>V.f==='all'||t.mode===V.f);
+  if(isAdmin())h+='<button class="w" style="margin-bottom:12px" onclick="go(\'create\')">+ Naya Tournament Banao</button>';
+  if(!l.length)h+='<div class="empty">Abhi koi tournament nahi hai</div>';
+  l.forEach(t=>{h+=card(t)});
+  return h;
+}
+function vMine(){
+  let h='<h2>Mere Tournaments</h2>';
+  const l=sorted().filter(joined);
+  if(!l.length)h+='<div class="empty">Aapne abhi koi tournament join nahi kiya</div>';
+  l.forEach(t=>{h+=card(t)});
+  return h;
+}
+function vBoard(){
+  const b=board();
+  let h='<h2>🏆 Leaderboard</h2><div class="card">';
+  if(!b.length)return h+'<div class="empty">Abhi koi result nahi aaya</div></div>';
+  h+='<table><tr><th>#</th><th>Player</th><th>M</th><th>Win</th><th>Kills</th><th>Pts</th></tr>';
+  b.forEach((o,i)=>{h+='<tr><td>'+(i===0?'<span class="gold">🥇</span>':i+1)+'</td><td>'+esc(o.n)+'</td><td>'+o.m+'</td><td>'+o.w+'</td><td>'+o.k+'</td><td><b>'+o.pts+'</b></td></tr>'});
+  return h+'</table><div class="mu" style="margin-top:8px">Pts = kills + placement (1st:10, 2nd:6, 3rd:4)</div></div>';
+}
+function vProfile(){
+  let h='<h2>Mera Profile</h2><div class="card" style="text-align:center">'+avatar(84)+'<div class="mu" style="margin:8px 0">'+esc(U.email)+'</div><button class="g" onclick="setAvatar()">📷 Profile Photo</button></div>'
+    +'<div class="card"><label>Free Fire Naam</label><input id="pn" value="'+esc(me.name)+'" placeholder="In-game naam">'
+    +'<label>Free Fire UID</label><input id="pu" inputmode="numeric" value="'+esc(me.ffuid)+'" placeholder="Apna UID">'
+    +'<button class="w" onclick="saveProfile()">Save Karo</button></div>';
+  if(isAdmin()){
+    h+='<div class="card"><h3>🖼 App ki Photos (Admin)</h3><div class="mu" style="margin-bottom:8px">Logo: '+logoHtml(40)+'</div>'
+      +'<div class="row" style="margin-bottom:8px"><button class="g" onclick="setLogo()">📷 Logo badlo</button><button class="g" onclick="clrLogo()">Default logo</button></div>'
+      +'<div class="mu" style="margin-bottom:8px">Home banners: '+((SET.banners||[]).length?(SET.banners.length+' photo (max 3)'):'default')+'</div>'
+      +'<div class="row"><button class="g" onclick="addBanner()">+ Banner photo</button><button class="g" onclick="clrBanners()">Banners hatao</button></div></div>';
+  }
+  return h+'<button class="w r" onclick="logout()">Logout</button>';
+}
+function vCreate(){
+  V.newImg=null;
+  let h='<button class="back" onclick="go(\'home\')">← Wapas</button><h2>Naya Tournament</h2><div class="card">'
+    +'<label>Naam</label><input id="ct" placeholder="Jaise: Windfield Squad Cup">'
+    +'<label>Mode</label><select id="cm" onchange="onModeChg()">';
+  for(const k in MODES)h+='<option value="'+k+'">'+MODES[k].l+'</option>';
+  h+='</select><label>Type</label><select id="cs">';
+  MODES.br.subs.forEach(s=>{h+='<option>'+s+'</option>'});
+  h+='</select><label>Date aur time</label><input id="cd" type="datetime-local">'
+    +'<label>Total slots</label><input id="cl" type="number" inputmode="numeric" value="12">'
+    +'<label>Entry</label><input id="cf" value="Free">'
+    +'<label>Prize</label><input id="cp" placeholder="Jaise: Winner: 500 Diamonds">'
+    +'<label>Tournament ki photo (optional)</label><div id="cprev"></div>'
+    +'<button class="g w" style="margin-bottom:8px" onclick="pickNew()">📷 Photo Chuno</button>'
+    +'<button class="w" onclick="createT()">Tournament Banao</button></div>';
+  return h;
+}
+function vDetail(){
+  const t=TT(V.id);
+  if(!t)return '<button class="back" onclick="go(\'home\')">← Wapas</button><div class="empty">Tournament nahi mila</div>';
+  const pl=plOf(t.id),j=joined(t),adm=isAdmin();
+  let h='<button class="back" onclick="go(\'home\')">← Wapas</button>'
+    +'<div class="card"><div class="cb big">'+bannerFor(t)+'</div>'
+    +(adm?'<div class="row" style="margin-bottom:8px"><button class="g" onclick="setTImg(\''+t.id+'\')">📷 Photo badlo</button>'+(t.img?'<button class="g" onclick="clrTImg(\''+t.id+'\')">Photo hatao</button>':'')+'</div>':'')
+    +'<h3>'+esc(t.title)+'</h3><div class="tags"><span class="tag">'+MODES[t.mode].l+'</span><span class="tag">'+esc(t.sub)+'</span><span class="tag">Entry: '+esc(t.fee)+'</span></div>'
+    +'<div class="mu">🕒 '+esc(fmt(t.time))+'</div><div class="mu">🏅 '+esc(t.prize)+'</div>'
+    +'<div class="mu">👥 '+pl.length+'/'+t.slots+' joined</div>';
+  let room={};
+  if((j||adm)&&t.status!=='done'){
+    if(RC[t.id]===undefined)loadRoom(t.id);
+    room=RC[t.id]||{};
+  }
+  if(t.status!=='done'){
+    if(j){
+      if(room.roomId)h+='<div class="room"><div class="mu">Room ID</div><div class="v">'+esc(room.roomId)+'</div><div class="mu" style="margin-top:6px">Password</div><div class="v">'+esc(room.pass||'-')+'</div></div>';
+      else h+='<div class="room lock"><div class="mu">🔒 Room ID aur Password match se pehle yahan dikhega</div></div>';
+      h+='<button class="g w" onclick="leave(\''+t.id+'\')">Leave Tournament</button>';
+    }else{
+      h+='<div class="room lock"><div class="mu">🔒 Room ID sirf joined players ko dikhta hai</div></div>'
+        +'<button class="w" onclick="join(\''+t.id+'\')"'+(pl.length>=t.slots?' disabled':'')+'>'+(pl.length>=t.slots?'Slots Full':'Join Karo')+'</button>';
+    }
+  }
+  h+='</div>';
+  if(adm&&t.status!=='done'){
+    h+='<div class="card"><h3>⚙ Admin: Room aur Status</h3>'
+      +'<label>Room ID</label><input id="rr" value="'+esc(room.roomId||'')+'">'
+      +'<label>Password</label><input id="rp" value="'+esc(room.pass||'')+'">'
+      +'<label>Status</label><select id="rs"><option value="upcoming"'+(t.status==='upcoming'?' selected':'')+'>Upcoming</option><option value="live"'+(t.status==='live'?' selected':'')+'>Live</option></select>'
+      +'<div class="row"><button onclick="saveRoom(\''+t.id+'\')">Save</button><button class="g" onclick="go(\'results\',\''+t.id+'\')">Result Daalo</button></div></div>';
+  }
+  if(t.status==='done'&&(t.res||[]).length){
+    h+='<div class="card"><h3>📊 Result</h3><table><tr><th>Rank</th><th>Player</th><th>Kills</th></tr>';
+    t.res.forEach(r=>{h+='<tr><td>'+(r.rank===1?'<span class="gold">🥇</span>':r.rank)+'</td><td>'+esc(r.name)+'</td><td>'+r.kills+'</td></tr>'});
+    h+='</table></div>';
+  }
+  h+='<div class="card"><h3>Joined Players ('+pl.length+')</h3>';
+  if(!pl.length)h+='<div class="mu">Abhi koi nahi</div>';
+  pl.forEach((p,i)=>{
+    h+='<div class="pl"><span>'+(i+1)+'. '+esc(p.name)+(U&&p.uid===U.uid?' <span class="tag">Aap</span>':'')+'</span>'+(adm&&t.status!=='done'?'<button class="r" style="padding:4px 10px" onclick="kick(\''+t.id+'\',\''+p.uid+'\')">✕</button>':'')+'</div>';
+  });
+  h+='</div>';
+  if(adm)h+='<button class="w r" onclick="delT(\''+t.id+'\')">Tournament Delete Karo</button>';
+  return h;
+}
+function vResults(){
+  const t=TT(V.id);
+  if(!t)return '';
+  const pl=plOf(t.id);
+  let h='<button class="back" onclick="go(\'detail\',\''+t.id+'\')">← Wapas</button><h2>Result: '+esc(t.title)+'</h2><div class="card"><div class="mu" style="margin-bottom:8px">Rank 1 = winner. Har player ka rank aur kills daalo.</div>';
+  if(!pl.length)return h+'<div class="empty">Koi player join nahi hua</div></div>';
+  pl.forEach((p,i)=>{
+    h+='<div class="pl"><span>'+esc(p.name)+'</span><input id="rk'+i+'" type="number" min="1" inputmode="numeric" placeholder="Rank"><input id="kl'+i+'" type="number" min="0" inputmode="numeric" placeholder="Kills"></div>';
+  });
+  return h+'<button class="w" style="margin-top:12px" onclick="saveRes(\''+t.id+'\')">Result Save Karo</button></div>';
+}
+
+/* ---------- Router / render ---------- */
+function go(n,id){V.n=n;V.id=id||null;window.scrollTo(0,0);render()}
+function setF(f){V.f=f;render()}
+function soft(){
+  const a=document.activeElement;
+  if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&['create','results','profile','login'].indexOf(V.n)>-1&&U)return;
+  render();
+}
+function render(){
+  let h='';
+  if(!V.ready){h='<div class="empty">Loading…</div>'}
+  else if(!U){h=vAuth()}
+  else{
+    if(V.err)h+='<div class="err">'+esc(V.err)+'</div>';
+    switch(V.n){
+      case 'home':h+=vHome();break;
+      case 'mine':h+=vMine();break;
+      case 'board':h+=vBoard();break;
+      case 'profile':h+=vProfile();break;
+      case 'create':h+=isAdmin()?vCreate():'';break;
+      case 'detail':h+=vDetail();break;
+      case 'results':h+=isAdmin()?vResults():'';break;
+    }
+  }
+  $('app').innerHTML=h;
+  $('lgi').innerHTML=logoHtml(34);
+  const fv=$('fav');if(fv)fv.href=SET.logo||('data:image/svg+xml,'+encodeURIComponent(LOGO));
+  $('hb').innerHTML=U?((isAdmin()?'<span class="badge">ADMIN</span> ':'')+avatar(34)):'';
+  if(!U){$('nav').innerHTML='';return}
+  const tabs=[['home','🏠','Home'],['mine','🎮','Mere'],['board','🏆','Board'],['profile','👤','Profile']];
+  const active=(V.n==='detail'||V.n==='create'||V.n==='results')?'home':V.n;
+  let n='';
+  tabs.forEach(x=>{n+='<div class="'+(active===x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')"><b>'+x[1]+'</b>'+x[2]+'</div>'});
+  $('nav').innerHTML=n;
+}
+Object.assign(window,{go,setF,authMode,doAuth,resetPw,logout,join,leave,saveProfile,setAvatar,onModeChg,pickNew,createT,saveRoom,setTImg,clrTImg,kick,delT,saveRes,setLogo,clrLogo,addBanner,clrBanners});
+render();
+</script>
+</body>
+</html>
