@@ -625,5 +625,64 @@ async function add(){
 }
 new MutationObserver(add).observe(app,{childList:true});
   </script>
+  <script type="module">
+import {getFirestore,doc,getDoc,setDoc,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=document.getElementById('app');
+let tid=null,busy=false;
+const oldGo=window.go;
+window.go=(n,id)=>{tid=n==='detail'?id:tid;oldGo(n,id)};
+const find=()=>[...app.querySelectorAll('h3')].find(x=>x.textContent.startsWith('Joined Players'));
+function send(id,uid){
+  const i=document.createElement('input');i.type='file';i.accept='image/*';i.hidden=true;
+  i.onchange=()=>{
+    const f=i.files[0];i.remove();if(!f)return;
+    const im=new Image();
+    im.onload=async()=>{
+      const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(im.src);
+      try{await setDoc(doc(getFirestore(),'users',uid),{proof:{tid:id,img:c.toDataURL('image/jpeg',0.6)}},{merge:true});alert('Proof bhej diya')}catch(e){alert('Nahi gaya: '+e.message)}
+    };
+    im.src=URL.createObjectURL(f);
+  };
+  document.body.appendChild(i);i.click();
+}
+async function add(){
+  const u=getAuth().currentUser;
+  if(!u||!tid||busy||!find()||document.getElementById('xp'))return;
+  busy=true;
+  try{
+    const db=getFirestore(),id=tid;
+    const adm=u.email.toLowerCase()==='vinitvinit510@gmail.com';
+    const players=(await getDocs(collection(db,'tournaments',id,'players'))).docs.map(d=>d.data());
+    const joined=players.some(p=>p.uid===u.uid);
+    const c=document.createElement('div');
+    c.id='xp';c.className='card';
+    const h=document.createElement('h3');h.textContent='📸 Result Proof';c.appendChild(h);
+    if(joined){
+      const b=document.createElement('button');b.className='w';b.textContent='📸 Proof bhejo';
+      b.onclick=()=>send(id,u.uid);c.appendChild(b);
+    }
+    if(adm){
+      for(const p of players){
+        const pr=((await getDoc(doc(db,'users',p.uid))).data()||{}).proof;
+        const ok=pr&&pr.tid===id;
+        const t=document.createElement('div');t.className='mu';t.style.marginTop='10px';
+        t.textContent=p.name+(ok?' (bada dekhne ke liye photo dabao)':': proof nahi aaya');c.appendChild(t);
+        if(ok){
+          const img=document.createElement('img');img.src=pr.img;img.style.cssText='width:40%;border-radius:8px;margin-top:6px';
+          img.onclick=()=>{img.style.width=img.style.width==='40%'?'100%':'40%'};c.appendChild(img);
+        }
+      }
+    }
+    const j=find();
+    if((joined||(adm&&players.length))&&j&&!document.getElementById('xp'))j.parentElement.before(c);
+  }catch(e){console.log(e)}
+  finally{busy=false}
+}
+new MutationObserver(add).observe(app,{childList:true});
+  </script>
 </body>
 </html>
