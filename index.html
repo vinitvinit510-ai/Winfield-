@@ -528,5 +528,40 @@ async function add(){
 }
 new MutationObserver(add).observe(app,{childList:true});
   </script>
+  <script type="module">
+import {getFirestore,doc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=document.getElementById('app');
+const ref=doc(getFirestore(),'settings','app');
+let note='';
+function show(){
+  if(!document.getElementById('hero'))return;
+  const u=getAuth().currentUser;
+  if(!u)return;
+  const adm=u.email.toLowerCase()==='vinitvinit510@gmail.com';
+  const key=note+'|'+adm;
+  let c=document.getElementById('xa');
+  if(c&&c.dataset.k===key)return;
+  if(c)c.remove();
+  if(!note&&!adm)return;
+  c=document.createElement('div');
+  c.id='xa';c.className='card';c.dataset.k=key;
+  c.innerHTML='<h3>📢 Announcement</h3><div class="mu" style="white-space:pre-line"></div>';
+  c.querySelector('.mu').textContent=note||'Abhi koi announcement nahi';
+  if(adm){
+    const b=document.createElement('button');
+    b.className='g w';b.style.marginTop='8px';b.textContent='✏️ Announcement likho';
+    b.onclick=async()=>{
+      const v=prompt('Sab players ke liye message (khali chhodo to hat jayega)',note);
+      if(v===null)return;
+      try{await setDoc(ref,{notice:v.trim()},{merge:true})}catch(e){alert('Save nahi hua: '+e.message)}
+    };
+    c.appendChild(b);
+  }
+  app.prepend(c);
+}
+onSnapshot(ref,s=>{note=(s.data()||{}).notice||'';show()},()=>{});
+new MutationObserver(show).observe(app,{childList:true});
+  </script>
 </body>
 </html>
