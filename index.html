@@ -487,5 +487,46 @@ function render(){
 Object.assign(window,{go,setF,authMode,doAuth,resetPw,logout,join,leave,saveProfile,setAvatar,onModeChg,pickNew,createT,saveRoom,setTImg,clrTImg,kick,delT,saveRes,setLogo,clrLogo,addBanner,clrBanners});
 render();
 </script>
+  <script type="module">
+import {getFirestore,doc,getDoc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const DEF="1. Hack ya cheat kiya to ban\n2. Match time se 10 min pehle ready raho\n3. Room ID kisi ko mat do\n4. Emulator allowed nahi\n5. Admin ka faisla aakhri hoga";
+const app=document.getElementById('app');
+let tid=null,busy=false;
+const oldGo=window.go;
+window.go=(n,id)=>{tid=n==='detail'?id:tid;oldGo(n,id)};
+async function add(){
+  const h=[...app.querySelectorAll('h3')].find(x=>x.textContent.startsWith('Joined Players'));
+  if(!h||!tid||busy||document.getElementById('xr'))return;
+  busy=true;
+  const ref=doc(getFirestore(),'tournaments',tid);
+  let t={};
+  try{t=(await getDoc(ref)).data()||{}}catch(e){}
+  busy=false;
+  const old=document.getElementById('xr');if(old)return;
+  const joined=[...app.querySelectorAll('h3')].find(x=>x.textContent.startsWith('Joined Players'));
+  if(!joined)return;
+  const c=document.createElement('div');
+  c.className='card';c.id='xr';
+  c.innerHTML='<h3>📜 Match Rules</h3><div class="mu" style="white-space:pre-line;margin-bottom:10px"></div><button class="w">📤 WhatsApp par Share karo</button>';
+  c.querySelector('.mu').textContent=t.rules||DEF;
+  c.querySelector('button').onclick=()=>{
+    const msg='🏆 '+(t.title||'Windfield Tournament')+'\nEntry: '+(t.fee||'Free')+'\nPrize: '+(t.prize||'-')+'\nTime: '+(t.time||'-').replace('T',' ')+'\nJoin karo: https://vinitvinit510-ai.github.io/Winfield-/';
+    window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+  };
+  const u=getAuth().currentUser;
+  if(u&&u.email.toLowerCase()==='vinitvinit510@gmail.com'){
+    const b=document.createElement('button');b.className='g w';b.style.marginTop='8px';b.textContent='✏️ Rules badlo';
+    b.onclick=async()=>{
+      const v=prompt('Naye rules likho (har rule ke beech | lagao)',(t.rules||DEF).replace(/\n/g,' | '));
+      if(v===null)return;
+      try{await updateDoc(ref,{rules:v.split('|').map(s=>s.trim()).join('\n')});c.remove();add()}catch(e){alert('Save nahi hua: '+e.message)}
+    };
+    c.appendChild(b);
+  }
+  joined.parentElement.before(c);
+}
+new MutationObserver(add).observe(app,{childList:true});
+  </script>
 </body>
 </html>
