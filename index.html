@@ -563,5 +563,67 @@ function show(){
 onSnapshot(ref,s=>{note=(s.data()||{}).notice||'';show()},()=>{});
 new MutationObserver(show).observe(app,{childList:true});
   </script>
+  <script type="module">
+import {getFirestore,doc,getDoc,setDoc,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=document.getElementById('app');
+const NEED={Duo:1,'2v2':1,Squad:3,'4v4':3};
+let tid=null;
+const oldGo=window.go;
+window.go=(n,id)=>{tid=n==='detail'?id:tid;oldGo(n,id)};
+const find=()=>[...app.querySelectorAll('h3')].find(x=>x.textContent.startsWith('Joined Players'));
+let busy=false;
+const draft={};
+async function add(){
+  const u=getAuth().currentUser;
+  if(!u||!tid||busy||!find()||document.getElementById('xs'))return;
+  busy=true;
+  try{
+    const db=getFirestore();
+    const t=(await getDoc(doc(db,'tournaments',tid))).data()||{};
+    const n=NEED[t.sub]||0;
+    const adm=u.email.toLowerCase()==='vinitvinit510@gmail.com';
+    const c=document.createElement('div');
+    c.id='xs';c.className='card';c.style.display='none';
+    const players=n?(await getDocs(collection(db,'tournaments',tid,'players'))).docs.map(d=>d.data()):[];
+    if(players.some(p=>p.uid===u.uid)){
+      const d=(await getDoc(doc(db,'users',u.uid))).data()||{};
+      const old=(d.teams||{})[tid]||[];
+      c.style.display='';
+      const h=document.createElement('h3');h.textContent='👥 Meri Team ('+t.sub+')';c.appendChild(h);
+      const boxes=[];
+      for(let i=0;i<n;i++){
+        const a=document.createElement('input'),b=document.createElement('input');
+        a.placeholder='Teammate '+(i+1)+' ka naam';b.placeholder='Teammate '+(i+1)+' ka UID';b.inputMode='numeric';
+        a.value=(old[i]||{}).name||'';b.value=(old[i]||{}).uid||'';
+        [a,b].forEach((x,k)=>{const key=tid+i+k;if(key in draft)x.value=draft[key];x.oninput=()=>{draft[key]=x.value};x.style.width='100%';x.style.marginTop='8px';c.appendChild(x)});
+        boxes.push([a,b]);
+      }
+      const s=document.createElement('button');s.className='w';s.style.marginTop='10px';s.textContent='Team Save Karo';
+      s.onclick=async()=>{
+        const team=boxes.map(([a,b])=>({name:a.value.trim(),uid:b.value.trim()}));
+        if(team.some(m=>!m.name||!m.uid)){alert('Har teammate ka naam aur UID daalo');return}
+        try{await setDoc(doc(db,'users',u.uid),{teams:{[tid]:team}},{merge:true});alert('Team save ho gayi')}catch(e){alert('Save nahi hua: '+e.message)}
+      };
+      c.appendChild(s);
+    }
+    if(adm&&n&&players.length){
+      c.style.display='';
+      const h=document.createElement('h3');h.textContent='📋 Sab Teams';h.style.marginTop='14px';c.appendChild(h);
+      for(const p of players){
+        const d=(await getDoc(doc(db,'users',p.uid))).data()||{};
+        const team=(d.teams||{})[tid]||[];
+        const row=document.createElement('div');row.className='mu';row.style.whiteSpace='pre-line';row.style.marginBottom='8px';
+        row.textContent=p.name+' ('+(p.ffuid||'-')+')\n'+(team.length?team.map(m=>'  + '+m.name+' ('+m.uid+')').join('\n'):'  Team abhi nahi daali');
+        c.appendChild(row);
+      }
+    }
+    const j=find();
+    if(j&&!document.getElementById('xs'))j.parentElement.before(c);
+  }catch(e){console.log(e)}
+  finally{busy=false}
+}
+new MutationObserver(add).observe(app,{childList:true});
+  </script>
 </body>
 </html>
