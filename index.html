@@ -985,5 +985,39 @@ async function add(){
 }
 new MutationObserver(add).observe(app,{childList:true});
     </script>
+  <script>
+(()=>{
+  const st=document.createElement('style');
+  st.textContent='body.xt #hero,body.xt #xa{display:none!important}body:not(.xt) #hero~.chips{display:none}body:not(.xt) #hero~.card[onclick]~.card[onclick]~.card[onclick]~.card[onclick]{display:none}nav div{font-size:10px}';
+  document.head.appendChild(st);
+  const nav=document.getElementById('nav');
+  let mode='h';
+  function paint(){
+    const d=[...nav.children];
+    if(!d.length)return;
+    let t=document.getElementById('xtab');
+    if(!t){
+      const names=['Home','My Matches','Leaderboard','Profile'];
+      d.forEach((x,i)=>{if(x.lastChild)x.lastChild.textContent=names[i]});
+      t=document.createElement('div');t.id='xtab';
+      t.innerHTML='<b>⚔️</b>Tournament';
+      t.onclick=()=>{mode='t';window.go('home')};
+      d[0].after(t);
+    }
+    const home=nav.children[0];
+    if(mode==='t'&&home.classList.contains('on')){home.classList.remove('on');t.classList.add('on')}
+    document.body.classList.toggle('xt',mode==='t');
+  }
+  nav.addEventListener('click',e=>{
+    const x=e.target.closest('#nav>div');
+    if(!x||x.id==='xtab')return;
+    mode='h';
+    if(x===nav.children[0]&&window.setF)window.setF('all');
+    setTimeout(paint);
+  },true);
+  new MutationObserver(paint).observe(nav,{childList:true});
+  paint();
+})();
+  </script>
 </body>
 </html>
