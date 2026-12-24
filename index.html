@@ -684,5 +684,58 @@ async function add(){
 }
 new MutationObserver(add).observe(app,{childList:true});
   </script>
+  <script type="module">
+import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=document.getElementById('app');
+const BADGES=[
+  ['👑','Legend','10 match jeeto','w',10],
+  ['💀','Kill Master','100 kills karo','k',100],
+  ['🔥','Tikdi','3 match jeeto','w',3],
+  ['⚡','Active','10 match khelo','m',10],
+  ['🏆','Pehli Jeet','pehla match jeeto','w',1],
+  ['🌱','Naya Khiladi','pehla match khelo','m',1]
+];
+let S={},stop=null;
+const stat=n=>S[n]||{m:0,w:0,k:0};
+function show(){
+  const pn=document.getElementById('pn');
+  if(pn&&!document.getElementById('xb')){
+    const s=stat(pn.value.trim());
+    const c=document.createElement('div');c.className='card';c.id='xb';
+    const h=document.createElement('h3');h.textContent='🎖 Mere Badge';c.appendChild(h);
+    for(const [icon,name,how,key,need] of BADGES){
+      const d=document.createElement('div');d.style.padding='6px 0';
+      const ok=s[key]>=need;
+      d.style.opacity=ok?'1':'.4';
+      d.textContent=(ok?icon:'🔒')+' '+name+' : '+how+' ('+Math.min(s[key],need)+'/'+need+')';
+      c.appendChild(d);
+    }
+    pn.parentElement.before(c);
+  }
+  app.querySelectorAll('table tr').forEach(r=>{
+    const th=r.parentElement.querySelector('th');
+    const td=r.querySelectorAll('td')[1];
+    if(!td||td.dataset.b||!th||app.textContent.includes('📊 Result'))return;
+    const s=stat(td.textContent.trim());
+    const b=BADGES.find(x=>s[x[3]]>=x[4]);
+    if(b){td.dataset.b=1;td.append(' '+b[0])}
+  });
+}
+onAuthStateChanged(getAuth(),u=>{
+  if(stop){stop();stop=null}
+  if(!u)return;
+  stop=onSnapshot(collection(getFirestore(),'tournaments'),q=>{
+    S={};
+    q.forEach(d=>(d.data().res||[]).forEach(r=>{
+      const o=S[r.name]||(S[r.name]={m:0,w:0,k:0});
+      o.m++;o.k+=r.kills;if(r.rank===1)o.w++;
+    }));
+    const old=document.getElementById('xb');if(old)old.remove();
+    show();
+  },()=>{});
+});
+new MutationObserver(show).observe(app,{childList:true});
+  </script>
 </body>
 </html>
