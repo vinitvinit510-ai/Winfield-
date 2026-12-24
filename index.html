@@ -813,5 +813,52 @@ onAuthStateChanged(getAuth(),u=>{
 });
 new MutationObserver(show).observe(app,{childList:true});
   </script>
+  <script type="module">
+import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=document.getElementById('app');
+let all=[],stop=null;
+function weekly(){
+  const start=new Date();start.setHours(0,0,0,0);
+  start.setDate(start.getDate()-(start.getDay()+6)%7);
+  const end=new Date(start);end.setDate(end.getDate()+7);
+  const B={};
+  all.forEach(t=>{
+    const d=new Date(t.time);
+    if(!(d>=start&&d<end))return;
+    (t.res||[]).forEach(r=>{
+      const o=B[r.name]||(B[r.name]={n:r.name,k:0,p:0});
+      o.k+=r.kills;o.p+=r.kills+(r.rank===1?10:r.rank===2?6:r.rank===3?4:0);
+    });
+  });
+  return Object.values(B).sort((a,b)=>b.p-a.p||b.k-a.k).slice(0,10);
+}
+function show(){
+  const title=[...app.querySelectorAll('h2')].find(x=>x.textContent.includes('Leaderboard'));
+  if(!title||document.getElementById('xw'))return;
+  const c=document.createElement('div');c.className='card';c.id='xw';
+  const h=document.createElement('h3');h.textContent='📅 Is Hafte ke Topper';c.appendChild(h);
+  const list=weekly();
+  if(!list.length){
+    const e=document.createElement('div');e.className='mu';e.textContent='Is hafte abhi koi result nahi';c.appendChild(e);
+  }
+  list.forEach((o,i)=>{
+    const d=document.createElement('div');d.style.cssText='padding:8px 0;border-top:1px solid #232c4a';
+    d.textContent=(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+o.n+' : '+o.p+' pts ('+o.k+' kills)';
+    c.appendChild(d);
+  });
+  title.after(c);
+}
+onAuthStateChanged(getAuth(),u=>{
+  if(stop){stop();stop=null}
+  if(!u)return;
+  stop=onSnapshot(collection(getFirestore(),'tournaments'),q=>{
+    all=q.docs.map(d=>d.data());
+    const old=document.getElementById('xw');if(old)old.remove();
+    show();
+  },()=>{});
+});
+new MutationObserver(show).observe(app,{childList:true});
+  </script>
 </body>
 </html>
