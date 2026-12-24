@@ -939,5 +939,51 @@ new MutationObserver(add).observe(app,{childList:true});
   },true);
 })();
   </script>
+  <script type="module">
+import {getFirestore,doc,getDoc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=document.getElementById('app');
+let tid=null,busy=false,open=null,draft={};
+const oldGo=window.go;
+window.go=(n,id)=>{tid=n==='detail'?id:tid;if(n!=='detail'){open=null;draft={}}oldGo(n,id)};
+const find=()=>[...app.querySelectorAll('h3')].find(x=>x.textContent.startsWith('Joined Players'));
+const FIELDS=[['title','Naam','text'],['time','Date aur time','datetime-local'],['slots','Total slots','number'],['fee','Entry','text'],['prize','Prize','text']];
+async function add(){
+  const u=getAuth().currentUser;
+  if(!u||u.email.toLowerCase()!=='vinitvinit510@gmail.com'||!tid||busy||!find()||document.getElementById('xe'))return;
+  busy=true;
+  try{
+    const id=tid,ref=doc(getFirestore(),'tournaments',id);
+    const t=(await getDoc(ref)).data()||{};
+    const c=document.createElement('div');c.className='card';c.id='xe';
+    const top=document.createElement('button');top.className='g w';top.textContent='✏️ Tournament Edit karo';
+    const form=document.createElement('div');form.style.display=open===id?'':'none';
+    top.onclick=()=>{open=open===id?null:id;form.style.display=open===id?'':'none'};
+    const box={};
+    for(const [k,label,type] of FIELDS){
+      const l=document.createElement('label');l.textContent=label;
+      const i=document.createElement('input');i.type=type;i.style.width='100%';
+      i.value=id+k in draft?draft[id+k]:(t[k]??'');
+      i.oninput=()=>{draft[id+k]=i.value};
+      box[k]=i;form.append(l,i);
+    }
+    const s=document.createElement('button');s.className='w';s.style.marginTop='10px';s.textContent='Badlav Save Karo';
+    s.onclick=async()=>{
+      const title=box.title.value.trim(),slots=parseInt(box.slots.value,10);
+      if(!title){alert('Naam daalo');return}
+      if(isNaN(slots)||slots<2){alert('Slots sahi daalo');return}
+      try{
+        await updateDoc(ref,{title,slots,time:box.time.value,fee:box.fee.value.trim()||'Free',prize:box.prize.value.trim()||'-'});
+        open=null;draft={};form.style.display='none';alert('Update ho gaya');
+      }catch(e){alert('Save nahi hua: '+e.message)}
+    };
+    form.appendChild(s);c.append(top,form);
+    const j=find();
+    if(j&&tid===id&&!document.getElementById('xe'))j.parentElement.before(c);
+  }catch(e){console.log(e)}
+  finally{busy=false}
+}
+new MutationObserver(add).observe(app,{childList:true});
+    </script>
 </body>
 </html>
