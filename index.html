@@ -737,5 +737,48 @@ onAuthStateChanged(getAuth(),u=>{
 });
 new MutationObserver(show).observe(app,{childList:true});
   </script>
+  <script type="module">
+import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=document.getElementById('app');
+let T={},tid=null,stop=null;
+const oldGo=window.go;
+window.go=(n,id)=>{tid=n==='detail'?id:tid;oldGo(n,id)};
+function text(t){
+  if(!t||!t.time||t.status!=='upcoming')return '';
+  const ms=new Date(t.time)-Date.now();
+  if(isNaN(ms))return '';
+  if(ms<=0)return '⏰ Match ka time ho gaya';
+  const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+  return '⏰ '+(d?d+' din ':'')+h+' ghante '+m+' min '+(s%60)+' sec baaki';
+}
+function put(box,id){
+  if(!box)return;
+  let e=box.querySelector('.xc');
+  if(!e){
+    e=document.createElement('div');e.className='xc';
+    e.style.cssText='color:#ffb347;font-weight:700;margin:6px 0';
+    box.querySelector('h3').after(e);
+  }
+  e.textContent=text(T[id]);
+}
+function show(){
+  app.querySelectorAll('.card[onclick]').forEach(c=>{
+    const m=c.getAttribute('onclick').match(/'detail','([^']+)'/);
+    if(m)put(c,m[1]);
+  });
+  const big=app.querySelector('.cb.big');
+  if(big&&tid)put(big.parentElement,tid);
+}
+onAuthStateChanged(getAuth(),u=>{
+  if(stop){stop();stop=null}
+  if(!u)return;
+  stop=onSnapshot(collection(getFirestore(),'tournaments'),q=>{
+    T={};q.forEach(d=>{T[d.id]=d.data()});show();
+  },()=>{});
+});
+new MutationObserver(show).observe(app,{childList:true});
+setInterval(show,1000);
+  </script>
 </body>
 </html>
