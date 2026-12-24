@@ -1019,5 +1019,66 @@ new MutationObserver(add).observe(app,{childList:true});
   paint();
 })();
   </script>
+  <script type="module">
+import {getFirestore,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=document.getElementById('app');
+const ref=doc(getFirestore(),'settings','promo');
+let P={};
+const st=document.createElement('style');st.textContent='body.xt #xm{display:none}';document.head.appendChild(st);
+const save=async data=>{try{await setDoc(ref,data,{merge:true})}catch(e){alert('Save nahi hua: '+e.message)}};
+function photo(){
+  const i=document.createElement('input');i.type='file';i.accept='image/*';i.hidden=true;
+  i.onchange=()=>{
+    const f=i.files[0];i.remove();if(!f)return;
+    const im=new Image();
+    im.onload=()=>{
+      const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(im.src);
+      save({img:c.toDataURL('image/jpeg',0.7),video:''});
+    };
+    im.src=URL.createObjectURL(f);
+  };
+  document.body.appendChild(i);i.click();
+}
+function button(c,text,fn){
+  const b=document.createElement('button');b.className='g w';b.style.marginTop='8px';b.textContent=text;b.onclick=fn;c.appendChild(b);
+}
+function show(){
+  const hero=document.getElementById('hero'),u=getAuth().currentUser;
+  if(!hero||!u||document.getElementById('xm'))return;
+  const adm=u.email.toLowerCase()==='vinitvinit510@gmail.com';
+  if(!adm&&!P.img&&!P.video)return;
+  const c=document.createElement('div');c.className='card';c.id='xm';
+  const tag=document.createElement('div');tag.className='mu';tag.textContent='Sponsored';c.appendChild(tag);
+  if(P.video){
+    const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+P.video;
+    f.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:10px';c.appendChild(f);
+  }else if(P.img){
+    const im=document.createElement('img');im.src=P.img;im.style.cssText='width:100%;border-radius:10px;display:block';c.appendChild(im);
+  }
+  if(P.link)button(c,'🔗 Dekho',()=>window.open(P.link,'_blank'));
+  if(adm){
+    button(c,'📷 Promo photo lagao',photo);
+    button(c,'🎬 YouTube video lagao',()=>{
+      const v=prompt('YouTube video ka link paste karo');if(!v)return;
+      const m=v.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);
+      if(!m){alert('Sahi YouTube link daalo');return}
+      save({video:m[1],img:''});
+    });
+    button(c,'🔗 Brand ka link lagao',()=>{
+      const v=prompt('Brand ki website ka link (khali chhodo to hat jayega)',P.link||'');if(v===null)return;
+      if(v&&!v.startsWith('https://')){alert('Link https:// se shuru hona chahiye');return}
+      save({link:v.trim()});
+    });
+    button(c,'🗑 Promo hatao',async()=>{if(confirm('Promo hatana hai?'))try{await deleteDoc(ref)}catch(e){alert(e.message)}});
+  }
+  hero.after(c);
+}
+onSnapshot(ref,s=>{P=s.data()||{};const o=document.getElementById('xm');if(o)o.remove();show()},()=>{});
+new MutationObserver(show).observe(app,{childList:true});
+  </script>
 </body>
 </html>
