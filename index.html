@@ -860,5 +860,55 @@ onAuthStateChanged(getAuth(),u=>{
 });
 new MutationObserver(show).observe(app,{childList:true});
   </script>
+  <script type="module">
+import {getFirestore,collection,doc,getDocs,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=document.getElementById('app');
+let tid=null,busy=false;
+const oldGo=window.go;
+window.go=(n,id)=>{tid=n==='detail'?id:tid;oldGo(n,id)};
+function card(title){
+  const c=document.createElement('div');c.className='card';c.id='xn';
+  const h=document.createElement('h3');h.textContent=title;c.appendChild(h);return c;
+}
+function row(c,name,label,fn){
+  const d=document.createElement('div');d.className='pl';
+  const s=document.createElement('span');s.textContent=name;
+  const b=document.createElement('button');b.className='r';b.style.padding='4px 10px';b.textContent=label;
+  b.onclick=async()=>{try{await fn();d.remove()}catch(e){alert('Nahi hua: '+e.message)}};
+  d.append(s,b);c.appendChild(d);
+}
+async function add(){
+  const u=getAuth().currentUser;
+  if(!u||busy||u.email.toLowerCase()!=='vinitvinit510@gmail.com'||document.getElementById('xn'))return;
+  const joined=[...app.querySelectorAll('h3')].find(x=>x.textContent.startsWith('Joined Players'));
+  const profile=document.getElementById('pn');
+  if(!joined&&!profile)return;
+  busy=true;
+  try{
+    const db=getFirestore();
+    if(joined&&tid){
+      const id=tid;
+      const list=(await getDocs(collection(db,'tournaments',id,'players'))).docs.map(d=>d.data()).filter(p=>p.uid!==u.uid);
+      const c=card('🚫 Player Ban');
+      list.forEach(p=>row(c,p.name,'Ban',async()=>{
+        if(!confirm(p.name+' ko ban karna hai?'))throw new Error('Cancel kiya');
+        await setDoc(doc(db,'bans',p.uid),{name:p.name});
+        await deleteDoc(doc(db,'tournaments',id,'players',p.uid));
+      }));
+      const j=[...app.querySelectorAll('h3')].find(x=>x.textContent.startsWith('Joined Players'));
+      if(list.length&&j&&!document.getElementById('xn'))j.parentElement.after(c);
+    }else if(profile){
+      const s=await getDocs(collection(db,'bans'));
+      const c=card('🚫 Banned Players');
+      if(s.empty){const e=document.createElement('div');e.className='mu';e.textContent='Koi ban nahi';c.appendChild(e)}
+      s.docs.forEach(d=>row(c,d.data().name,'Unban',()=>deleteDoc(doc(db,'bans',d.id))));
+      if(document.getElementById('pn')&&!document.getElementById('xn'))app.appendChild(c);
+    }
+  }catch(e){console.log(e)}
+  finally{busy=false}
+}
+new MutationObserver(add).observe(app,{childList:true});
+  </script>
 </body>
 </html>
