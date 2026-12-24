@@ -780,5 +780,38 @@ onAuthStateChanged(getAuth(),u=>{
 new MutationObserver(show).observe(app,{childList:true});
 setInterval(show,1000);
   </script>
+  <script type="module">
+import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=document.getElementById('app');
+let list=[],stop=null;
+function show(){
+  const title=[...app.querySelectorAll('h2')].find(x=>x.textContent.includes('Leaderboard'));
+  if(!title||document.getElementById('xh'))return;
+  const c=document.createElement('div');c.className='card';c.id='xh';
+  const h=document.createElement('h3');h.textContent='🏛 Champion Hall';c.appendChild(h);
+  if(!list.length){
+    const e=document.createElement('div');e.className='mu';e.textContent='Abhi koi champion nahi';c.appendChild(e);
+  }
+  list.forEach(t=>{
+    const w=t.res.find(r=>r.rank===1);
+    const d=document.createElement('div');d.style.cssText='padding:8px 0;border-top:1px solid #232c4a';
+    const a=document.createElement('div');a.style.fontWeight='700';a.textContent='👑 '+w.name+' ('+w.kills+' kills)';
+    const b=document.createElement('div');b.className='mu';b.textContent=t.title+(t.time?' • '+t.time.slice(0,10).split('-').reverse().join('-'):'');
+    d.append(a,b);c.appendChild(d);
+  });
+  app.appendChild(c);
+}
+onAuthStateChanged(getAuth(),u=>{
+  if(stop){stop();stop=null}
+  if(!u)return;
+  stop=onSnapshot(collection(getFirestore(),'tournaments'),q=>{
+    list=q.docs.map(d=>d.data()).filter(t=>(t.res||[]).some(r=>r.rank===1)).sort((a,b)=>String(b.time||'').localeCompare(String(a.time||'')));
+    const old=document.getElementById('xh');if(old)old.remove();
+    show();
+  },()=>{});
+});
+new MutationObserver(show).observe(app,{childList:true});
+  </script>
 </body>
 </html>
