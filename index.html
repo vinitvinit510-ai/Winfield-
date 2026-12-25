@@ -1080,5 +1080,20 @@ function show(){
 onSnapshot(ref,s=>{P=s.data()||{};const o=document.getElementById('xm');if(o)o.remove();show()},()=>{});
 new MutationObserver(show).observe(app,{childList:true});
   </script>
+  <script>
+(()=>{
+  const st=document.createElement('style');
+  st.textContent='.tag.xfree{background:linear-gradient(110deg,#16a34a 40%,#bbf7d0 50%,#16a34a 60%) 0 0/300% 100%;color:#fff;font-weight:900;text-shadow:0 1px 2px #000;animation:xsh 2s linear infinite,xgl 1.2s ease-in-out infinite alternate}@keyframes xsh{from{background-position:100% 0}to{background-position:0 0}}@keyframes xgl{from{box-shadow:0 0 2px #22c55e}to{box-shadow:0 0 12px 2px #22c55e}}';
+  document.head.appendChild(st);
+  const app=document.getElementById('app');
+  function mark(){
+    app.querySelectorAll('.tag').forEach(t=>{
+      if(/^Entry:\s*free$/i.test(t.textContent.trim())){t.textContent='🔥 FREE ENTRY';t.classList.add('xfree')}
+    });
+  }
+  new MutationObserver(mark).observe(app,{childList:true});
+  mark();
+})();
+  </script>
 </body>
 </html>
