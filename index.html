@@ -1104,5 +1104,151 @@ if(!/; wv\)/.test(navigator.userAgent)){
   document.getElementById('app').before(a);
 }
   </script>
+  <script>
+(()=>{
+const exact={'Sab':'All','Naam':'Name','Aap':'You','Mere':'My Matches','Khatam':'Finished','din':'days','Dekho':'View'};
+const map=`Email ya password galat hai=Wrong email or password
+Ye email pehle se registered hai, Login karo=This email is already registered, please log in
+Password kam se kam 6 akshar ka rakho=Password must be at least 6 characters
+Email sahi likho=Enter a valid email
+Internet check karo=Check your internet
+App ko https link se kholo, file se nahi=Open the app from the https link, not from a file
+Is link ko Firebase ke Authorized domains mein jodo=Add this link to Firebase Authorized domains
+Bahut koshish ho gayi, thodi der baad try karo=Too many attempts, try again later
+Permission nahi mili. Firestore rules publish kiye ya nahi, check karo=Permission denied. You may not be allowed to do this
+Kuch gadbad ho gayi=Something went wrong
+Daily tournaments • Join karo=Daily tournaments • Join now
+Leaderboard mein top karo=Top the leaderboard
+Email aur password daalo=Enter email and password
+Apna Free Fire naam daalo=Enter your Free Fire name
+Pehle email daalo=Enter your email first
+Password reset ka link email pe bhej diya=Password reset link sent to your email
+Pehle Profile mein apna Free Fire naam save karo=First save your Free Fire name in Profile
+Slots full hain=Slots are full
+Match shuru hone ke baad leave nahi kar sakte=You cannot leave after the match starts
+Profile save ho gaya=Profile saved
+Slots sahi daalo=Enter valid slots
+Naam daalo=Enter a name
+Update ho gaya=Updated
+Is player ko hatana hai?=Remove this player?
+Ye tournament delete karna hai?=Delete this tournament?
+ ka rank daalo=: enter the rank
+: rank 1 se=: rank must be from 1
+ tak hona chahiye= (maximum)
+ do baar aaya hai= is used twice
+: kills galat hain=: invalid kills
+Result Dekho=View Result
+Join Karo=Join Now
+Free Fire Naam=Free Fire Name
+In-game naam=In-game name
+aapka@email.com=your@email.com
+Kam se kam 6 akshar=At least 6 characters
+Account Banao=Create Account
+Login Karo=Log In
+Password bhool gaye?=Forgot password?
++ Naya Tournament Banao=+ Create New Tournament
+Abhi koi tournament nahi hai=No tournaments yet
+Mere Tournaments=My Tournaments
+Aapne abhi koi tournament join nahi kiya=You have not joined any tournament yet
+Abhi koi result nahi aaya=No results yet
+Mera Profile=My Profile
+Apna UID=Your UID
+Save Karo=Save
+App ki Photos=App Photos
+Logo badlo=Change Logo
+Banners hatao=Remove Banners
+← Wapas=← Back
+Naya Tournament=New Tournament
+Date aur time=Date and time
+Jaise: =Example: 
+Tournament ki photo=Tournament photo
+Photo Chuno=Choose Photo
+Tournament Banao=Create Tournament
+Tournament nahi mila=Tournament not found
+Photo badlo=Change Photo
+Photo hatao=Remove Photo
+🔒 Room ID aur Password match se pehle yahan dikhega=🔒 Room ID and Password will appear here before the match
+🔒 Room ID sirf joined players ko dikhta hai=🔒 Room ID is visible only to joined players
+Room aur Status=Room and Status
+Result Daalo=Add Result
+Abhi koi nahi=No one yet
+Tournament Delete Karo=Delete Tournament
+Har player ka rank aur kills daalo.=Enter rank and kills for every player.
+Koi player join nahi hua=No player has joined
+Result Save Karo=Save Result
+1. Hack ya cheat kiya to ban=1. Hacking or cheating means a ban
+2. Match time se 10 min pehle ready raho=2. Be ready 10 minutes before the match
+3. Room ID kisi ko mat do=3. Do not share the Room ID
+4. Emulator allowed nahi=4. Emulators are not allowed
+5. Admin ka faisla aakhri hoga=5. Admin's decision is final
+WhatsApp par Share karo=Share on WhatsApp
+Rules badlo=Edit Rules
+Naye rules likho (har rule ke beech | lagao)=Write new rules (put | between rules)
+Save nahi hua: =Not saved: 
+Abhi koi announcement nahi=No announcements yet
+Announcement likho=Write Announcement
+Sab players ke liye message (khali chhodo to hat jayega)=Message for all players (leave empty to remove)
+Meri Team=My Team
+ ka naam= name
+ ka UID= UID
+Team Save Karo=Save Team
+Har teammate ka naam aur UID daalo=Enter name and UID of every teammate
+Team save ho gayi=Team saved
+Sab Teams=All Teams
+Team abhi nahi daali=Team not added yet
+Nahi gaya: =Not sent: 
+Proof bhejo=Send Proof
+Proof bhej diya=Proof sent
+(bada dekhne ke liye photo dabao)=(tap the photo to enlarge)
+: proof nahi aaya=: no proof yet
+Mere Badge=My Badges
+10 match jeeto=win 10 matches
+100 kills karo=get 100 kills
+3 match jeeto=win 3 matches
+10 match khelo=play 10 matches
+Pehli Jeet=First Win
+pehla match jeeto=win your first match
+Naya Khiladi=Rookie
+pehla match khelo=play your first match
+Tikdi=Hat-trick
+Match ka time ho gaya=Match time has started
+Abhi koi champion nahi=No champion yet
+Is Hafte ke Topper=This Week's Toppers
+Is hafte abhi koi result nahi=No results this week yet
+Nahi hua: =Failed: 
+ ko ban karna hai?=: ban this player?
+Koi ban nahi=No banned players
+Tournament Edit karo=Edit Tournament
+Badlav Save Karo=Save Changes
+🔗 Dekho=🔗 View
+Promo photo lagao=Add Promo Photo
+YouTube video lagao=Add YouTube Video
+YouTube video ka link paste karo=Paste the YouTube video link
+Sahi YouTube link daalo=Enter a valid YouTube link
+Brand ka link lagao=Add Brand Link
+Brand ki website ka link (khali chhodo to hat jayega)=Brand website link (leave empty to remove)
+Link https:// se shuru hona chahiye=Link must start with https://
+Promo hatao=Remove Promo
+Promo hatana hai?=Remove the promo?
+App Download karo=Download App`.split('\n').map(l=>l.split('=')).sort((a,b)=>b[0].length-a[0].length);
+function tr(s){
+  if(typeof s!=='string')return s;
+  const k=s.trim();
+  if(exact[k])return s.replace(k,exact[k]);
+  s=s.replace(/(?:(\d+) din )?(\d+) ghante (\d+) min (\d+) sec baaki/,(m,d,h,mi,se)=>(d?d+' days ':'')+h+' hrs '+mi+' min '+se+' sec left');
+  for(const [a,b] of map)if(a!==b&&s.includes(a))s=s.split(a).join(b);
+  return s;
+}
+function walk(n){
+  if(n.nodeType===3){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+  if(n.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName))return;
+  if(n.placeholder){const v=tr(n.placeholder);if(v!==n.placeholder)n.placeholder=v}
+  n.childNodes.forEach(walk);
+}
+for(const f of ['alert','confirm','prompt']){const o=window[f].bind(window);window[f]=(m,...r)=>o(tr(m),...r)}
+new MutationObserver(list=>list.forEach(m=>{if(m.type==='characterData'){if(!/^(SCRIPT|STYLE)$/.test(m.target.parentNode?.tagName))walk(m.target)}else m.addedNodes.forEach(walk)})).observe(document.body,{childList:true,subtree:true,characterData:true});
+walk(document.body);
+})();
+  </script>
 </body>
 </html>
